@@ -26,6 +26,20 @@ or short form doi:
 
 `daget 10.5878/10.5878/z8wq-5q93 ./destination`
 
+### Reusing a download directory
+
+Run the same command again to download missing files. DaGet skips a file if
+its relative path and known byte count match. Equal sizes do not guarantee
+identical contents. Use a dedicated directory for each dataset.
+
+If an existing file has a different size or the repository reports no size,
+DaGet stops and keeps the file. Use `--overwrite` to download all files again
+and replace matching paths after each successful transfer. Files unrelated to
+the dataset are left alone. When a byte count is available, the downloaded
+size must match before a file is put in place. On non-Windows systems, the
+default mode requires a filesystem that supports hard links.
+Use `--list-only` to list without downloading.
+
 ### Example
 ```text
 $ daget 10.7910/DVN/LFH4H8 ./test
@@ -46,7 +60,8 @@ landing page:  https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7
 ```python
 import daget
 
-# download into an empty or new directory, returns the file list (with local 'path')
+# Returns the file list with a local 'path' and a 'skipped' flag per file.
+# Pass overwrite=True to replace existing files.
 files = daget.download("10.7910/DVN/LFH4H8", "./destination")
 
 # only list the files, nothing is downloaded
@@ -83,6 +98,6 @@ Please help by testing and reporting [issues](https://github.com/borsna/daget/is
 ## TODO
 
 - [ ] Add error handling
-- [x] Check empty destination directory
+- [x] Skip existing files with matching sizes
 - [ ] Improve documentation
 - [x] Package script for pip

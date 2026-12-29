@@ -30,7 +30,9 @@ def size_as_string(bytes, suffix="B"):
   return f"{bytes:.1f}Yi{suffix}"
 
 def show_progress(block_num, block_size, total_size):
-  print(bcolors.OKGREEN, round(block_num * block_size / total_size *100, 1), "%", bcolors.ENDC, end="\r")
+  if total_size > 0:
+    percent = min(100, round(block_num * block_size / total_size * 100, 1))
+    print(bcolors.OKGREEN, percent, "%", bcolors.ENDC, end="\r")
 
 class bcolors:
   HEADER = '\033[95m'

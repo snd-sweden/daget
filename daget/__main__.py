@@ -23,6 +23,7 @@ def main():
   parser.add_argument('url', help="URL/DOI to the dataset")
   parser.add_argument('destination', help="Full or relative path to destination directory") 
   parser.add_argument("-l", "--list-only", action="store_true", help="Skip download")
+  parser.add_argument("--overwrite", action="store_true", help="Re-download and replace existing files")
 
   args = parser.parse_args()
 
@@ -35,11 +36,13 @@ def main():
   def on_file(file):
     nonlocal total_size
     size = file['size'] or 0
-    total_size += size
-    print(bcolors.OKBLUE, size_as_string(size).strip(), bcolors.ENDC, file['name'])
+    if not file['skipped']:
+      total_size += size
+    label = file['name'] + (' (skipped)' if file['skipped'] else '')
+    print(bcolors.OKBLUE, size_as_string(size).strip(), bcolors.ENDC, label)
 
   try:
-    download(args.url, args.destination, list_only=args.list_only,
+    download(args.url, args.destination, list_only=args.list_only, overwrite=args.overwrite,
              on_start=on_start, on_file=on_file, progress=show_progress)
   except ResolveError:
     print(bcolors.FAIL, f'error resolving {args.url}', bcolors.ENDC)
@@ -48,7 +51,8 @@ def main():
     print(bcolors.FAIL, err, bcolors.ENDC)
     exit(1)
 
-  print(bcolors.OKGREEN, bcolors.BOLD, size_as_string(total_size), bcolors.ENDC, "downloaded ")
+  action = "listed" if args.list_only else "downloaded"
+  print(bcolors.OKGREEN, bcolors.BOLD, size_as_string(total_size), bcolors.ENDC, action)
 
 if __name__ == "__main__":
     main()
